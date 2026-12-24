@@ -120,11 +120,14 @@
     previous=lag=firstMove=toastUntil=celebration=0;
     statsKey='';
     $('#place').textContent=(i+1)+' · '+levels[i].name;
-    $('#story').innerHTML=[
-      '<strong>Герасіон</strong>Яріку, дзвін ратуші тепер наш! Спробуй наздогнати!',
-      '<strong>Ростар</strong>Герасіон уже забрав дзвін до церкви. А ти через міст не пройдеш!',
+    const faces=['<i class="portrait" aria-hidden="true"></i>','<i class="portrait fire" aria-hidden="true"></i>'];
+    const dialogue=[
+      '<strong>Герасіон Громолом</strong>Яріку, дзвін ратуші тепер наш! Спробуй наздогнати!',
+      '<strong>Ростар Вогнерукий</strong>Герасіон уже забрав дзвін до церкви. А ти через міст не пройдеш!',
       '<strong>Герасіон і Ростар</strong>Удвох ми тебе зупинимо! До порталу не дістанешся!'
     ][i];
+    $('#story').style.setProperty('--faces','url("'+$('#bandits').src+'")');
+    $('#story').innerHTML=faces[i===1?1:0]+'<span>'+dialogue+'</span>'+(i===2?faces[1]:'');
     Graphics.prepare(run);
     Graphics.paint(run,0);updateHUD();
     $('#screen').focus({preventScroll:true});

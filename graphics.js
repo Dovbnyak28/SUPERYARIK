@@ -210,10 +210,16 @@ const Graphics = (() => {
     ctx.drawImage(bat,x-6,y-16);
   }
   const bandits=document.querySelector('#bandits');
+  // Left, top, width, height, pivot at the feet.
+  const raiders=[
+    [30,85,235,490,150],[285,105,352,445,447],[658,95,230,475,770],[898,108,350,455,1071],
+    [6,699,240,484,139],[255,698,294,485,385],[525,710,424,473,671],[952,715,284,469,1088]
+  ];
   function drawBandit(e,t){
     const elapsed=t-e.down, warning=e.state==='warn',dash=e.state==='dash';
-    const f=!e.alive?6:dash?1+Math.floor(t*13)%4:warning?2:e.shot>1?5:0;
-    const sx=(f%4)*314, sy=([0,312,622,940])[e.kind*2+Math.floor(f/4)];
+    const f=e.kind ? (!e.alive?7:warning?5:e.shot>1?6:4)
+      : (dash?[1,2,3,2][Math.floor(t*13)%4]:warning?2:0);
+    const [sx,sy,w,h,pivot]=raiders[f];
     const x=e.x,y=e.y;
     if(!e.alive && elapsed>.35)return;
     if(e.alive){
@@ -234,7 +240,7 @@ const Graphics = (() => {
     if(!e.alive){ctx.globalAlpha=1-elapsed/.35;ctx.translate(-e.dir*elapsed*48,-Math.sin(elapsed*9)*13);}
     ctx.scale(e.dir,1);
     ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-    if(bandits.naturalWidth)ctx.drawImage(bandits,sx,sy,312,309,-22,-37,38,38);
+    if(bandits.naturalWidth)ctx.drawImage(bandits,sx,sy,w,h,(sx-pivot)*.084,1-h*.084,w*.084,h*.084);
     ctx.restore();
   }
   function drawHero(game,t){
