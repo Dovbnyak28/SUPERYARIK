@@ -4,7 +4,14 @@ const Graphics = (() => {
   const landscapes = document.querySelector('#panoramas');
   const moves = document.querySelector('#moves');
   const canvas = document.querySelector('#screen');
-  const ctx = canvas.getContext('2d',{alpha:false});
+  const backdrop=document.createElement('canvas');
+  backdrop.width=canvas.width;backdrop.height=canvas.height;
+  backdrop.className='depth-layer';
+  backdrop.setAttribute('aria-hidden','true');
+  canvas.before(backdrop);
+  const bg=backdrop.getContext('2d',{alpha:false});
+  bg.setTransform(2,0,0,2,0,0);
+  const ctx = canvas.getContext('2d');
   ctx.setTransform(2,0,0,2,0,0);
   ctx.imageSmoothingEnabled=false;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -117,9 +124,11 @@ const Graphics = (() => {
     return off;
   }
 
-  let scenery=[],particles=[];
+  let scenery=[],particles=[],depth=false;
   function prepare(game){
     scenery=game.platforms.map(b=>terrain(b,game.level));
+    depth=Depth.build(game);
+    canvas.dataset.engine=depth?'Three.js':'Canvas';
     particles=[];
   }
   function burst(type,x,y) {
@@ -202,7 +211,7 @@ const Graphics = (() => {
   }
   function drawHero(game,t){
     const h=game.hero, moving=Math.abs(h.vx)>6, x=Math.round(h.x*2)/2, y=Math.round(h.y*2)/2;
-    if(h.ground){
+    if(h.ground && !depth){
       box(x-9,y-1,19,2,'#1e163b77');box(x-6,y-2,12,1,'#1e163b44');
     }
     if (h.inv>0 && Math.floor(t*13)%2===0 && !reduced)ctx.globalAlpha=.5;
@@ -219,13 +228,40 @@ const Graphics = (() => {
     if(moves.naturalWidth) ctx.drawImage(moves,sx,sy,sw,sh,(sx-anchor)*scale,-height+.5,sw*scale,height);
     ctx.restore();ctx.globalAlpha=1;
   }
+  function atmosphere(game){
+    const level=game.level,t=reduced?0:game.t,horizon=level===1?238:200;
+    bg.save();bg.globalCompositeOperation='screen';
+    const fog=bg.createLinearGradient(0,84,0,268);
+    fog.addColorStop(0,'#00000000');
+    fog.addColorStop(1,['#aed8ff75','#3859c588','#ffae8570'][level]);
+    bg.fillStyle=fog;bg.fillRect(0,0,480,270);
+    const x=[364,302,90][level]-game.camera*.014;
+    const y=[-35,40,130][level];
+    const light=bg.createRadialGradient(x,y,0,x,y,level===1?81:154);
+    light.addColorStop(0,['#fffadaec','#8be7ffa9','#ffcc54e5'][level]);
+    light.addColorStop(1,'#00000000');bg.fillStyle=light;bg.fillRect(0,0,480,270);
+    if(level!==1){
+      for(let j=0;j<7;j++){
+        const dx=(j*31-111+Math.sin(t*.4+j)*5)*(level===0?-1:1);
+        const end=x+dx+(level===0?-111:110);
+        const beam=bg.createLinearGradient(0,y,0,horizon);
+        beam.addColorStop(0,level===0?'#fffbd427':'#ffd69140');beam.addColorStop(1,'#00000000');
+        bg.fillStyle=beam;bg.beginPath();bg.moveTo(x+dx*.22,y);
+        bg.lineTo(end,270);bg.lineTo(end+13+j*3,270);bg.closePath();bg.fill();
+      }
+    }
+    bg.restore();
+  }
   function paint(game,dt) {
     const t=game.t,cam=Math.round(game.camera),level=game.level;
+    ctx.clearRect(0,0,480,270);
+    if(depth)depth=Depth.render(game);
     if(landscapes.naturalWidth){
       const offset=2+Math.round(65*cam/(game.goal-393));
-      ctx.drawImage(landscapes,offset,[3,574,1089][level],896,504,0,0,480,270);
-      box(0,0,480,270,['#92bcff3b','#7777ef1b','#ffbda32a'][level]);
-    } else box(0,0,480,270,'#4ba7e4');
+      bg.drawImage(landscapes,offset,[3,574,1089][level],896,504,0,0,480,270);
+      box(0,0,480,270,['#92bcff3b','#7777ef1b','#ffbda32a'][level],bg);
+    } else box(0,0,480,270,'#4ba7e4',bg);
+    atmosphere(game);
     if(!reduced)for(let i=0;i<30;i++){
       const x=(i*313+t*(level===1?6:14)-cam*.31+1920)%490;
       const y=(i*151+Math.sin(i+t*1.1)*9+t*2)%266;
@@ -235,24 +271,31 @@ const Graphics = (() => {
     ctx.save();
     ctx.translate(-cam,Math.round(game.lift || 0));
     const visible=x=>x>cam-35 && x<cam+515;
-    for(const b of game.platforms)if(b.x+b.w>cam-5 && b.x<cam+485)ctx.drawImage(scenery[b.id],Math.round(b.x)-4,Math.round(b.y)-30);
+    if(!depth)for(const b of game.platforms)if(b.x+b.w>cam-5 && b.x<cam+485)ctx.drawImage(scenery[b.id],Math.round(b.x)-4,Math.round(b.y)-30);
     if(cam<120)drawSign(88,game.flags[0][1]);
     game.flags.forEach(([x,y],i)=>{if(i && visible(x))drawFlag(x,y,i<=game.checkpoint,t);});
-    if(visible(game.goal))drawGoal(game.goal,World.levels[level].ground.at(-1)[1],t);
-    for(const [x,y] of game.spikes) if(visible(x))for(let i=-1;i<=1;i++)ctx.drawImage(spike,x-4+i*8,y-13);
+    if(visible(game.goal)){
+      const y=World.levels[level].ground.at(-1)[1];
+      if(!depth)drawGoal(game.goal,y,t);
+      else for(let j=0;j<15;j++){
+        const angle=t*1.7+j*2.39;
+        sparkle(game.goal+21*Math.cos(angle),y-27+24*Math.sin(angle),'#eaffff',j%3===0?2:1);
+      }
+    }
+    if(!depth)for(const [x,y] of game.spikes) if(visible(x))for(let i=-1;i<=1;i++)ctx.drawImage(spike,x-4+i*8,y-13);
     for(const item of game.items){
       if(item.taken || !visible(item.x))continue;
       const x=item.x,y=item.y+Math.round(Math.sin(t*3.6+x*.06)*(item.star?3:1.5));
       if(item.star){
-        ctx.drawImage(star,x-10,y-10,20,20);
+        if(!depth)ctx.drawImage(star,x-10,y-10,20,20);
         sparkle(x+10,y-9,'#fffef1',Math.floor(2+Math.sin(t*4)));
         sparkle(x-11,y+5,'#fff598',1);
-      }else{
+      }else if(!depth){
         const w=Math.round(2+3*Math.abs(Math.cos(t*3.4+x*.022)));
         ctx.drawImage(coin,x-w,y-6,w*2,12);
       }
     }
-    for(const e of game.enemies)if(e.alive && visible(e.x))drawEnemy(e,t);
+    for(const e of game.enemies)if(e.alive && visible(e.x) && (!depth || e.fly))drawEnemy(e,t);
     drawHero(game,t);
     drawParticles(dt);
     ctx.restore();

@@ -178,7 +178,7 @@
         const field=$('#screen');
         const margin=field.clientWidth-field.parentElement.clientWidth;
         const pan=(run.hero.x-run.camera)*field.clientWidth/480-field.parentElement.clientWidth*.34;
-        field.style.setProperty('--shift',-Math.max(0,Math.min(margin,pan))+'px');
+        field.parentElement.style.setProperty('--shift',-Math.max(0,Math.min(margin,pan))+'px');
       }
       if(run.status==='lost')finish();
       else if(run.status==='won'){

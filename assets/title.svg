@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -3 93 47" fill-rule="evenodd">
+  <defs>
+    <linearGradient id="ice" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".54" stop-color="#fffef3"/>
+      <stop offset=".54" stop-color="#e4f6ff"/><stop offset=".87" stop-color="#d0edff"/>
+      <stop offset=".87" stop-color="#8ecafb"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff783"/><stop offset=".16" stop-color="#ffe948"/>
+      <stop offset=".48" stop-color="#ffdc22"/><stop offset=".48" stop-color="#ffc315"/>
+      <stop offset=".87" stop-color="#ffae0a"/><stop offset=".87" stop-color="#ff790e"/>
+    </linearGradient>
+    <path id="super" d="
+      M2 0H12V1H13V2H14V6H9V4H5V11H9V9H14V13H13V14H12V15H2V14H1V13H0V2H1V1H2Z
+      M16 0H21V6H25V0H30V13H29V14H28V15H17V11H25V9H18V8H17V7H16Z
+      M32 0H46V15H41V4H37V15H32Z
+      M48 0H61V4H53V6H60V9H53V11H61V15H48Z
+      M63 0H75V1H76V2H77V9H76V10H75V11H68V15H63Z M68 4V7H72V4Z"/>
+    <path id="yarik" d="
+      M-2 17H16V38H9V31H6V33H5V35H4V38H-4V35H-3V33H-2V31H0V30H-2V29H-3V28H-4V19H-3V18H-2Z M3 22V26H9V22Z
+      M19 17H37V18H38V19H39V30H38V31H37V32H26V38H19Z M26 22V27H32V22Z
+      M42 17H54V22H51.5V33H54V38H42V33H44.5V22H42Z
+      M57 17H64V25H67V23H68V21H69V19H70V17H78V20H77V22H76V24H75V26H73V29H75V31H76V33H77V35H78V38H70V36H69V34H68V32H67V30H64V38H57Z" transform="translate(-1 0)"/>
+  </defs>
+  <g stroke="#101c47" stroke-width="3.7" fill="#101c47">
+    <use href="#super" y="2.1"/><use href="#super"/>
+    <use href="#yarik" y="2.5"/><use href="#yarik"/>
+  </g>
+  <use href="#super" y="1.7" fill="#3c66ba"/>
+  <use href="#super" fill="url(#ice)"/>
+  <path d="M-1 17H75" stroke="#101c47" stroke-width="2.6"/>
+  <use href="#yarik" y="2.3" fill="#b53929"/>
+  <use href="#yarik" y="1.2" fill="#ea5218"/>
+  <use href="#yarik" fill="url(#sun)"/>
+  <path fill="#fffbb5" d="M-3 17H15V18H-3Z M-4 18H0V19H-4Z M18 17H36V18H18Z M41 17H53V18H41Z M56 17H63V18H56Z M69 17H77V18H69Z M67 21H68V23H67Z M68 19H69V21H68Z M-5 19H-4V22H-5Z M18 18H19V21H18Z M56 18H57V21H56Z M41 18H42V20H41Z"/>
+</svg>
