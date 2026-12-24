@@ -83,7 +83,7 @@
   function help(){
     show('help','Як грати','<div class="guide"><p>'+icon('star')+
       '<span>Збери три зірки й монети на кожному рівні. Портал праворуч веде до фінішу.</span></p><p>'+icon('heart')+
-      '<span>Перестрибуй шипи й провалля. Стрибай на ворогів зверху. Прапорець зберігає місце повернення.</span></p>'+
+      '<span>Червоний знак оклику попереджає про атаку. Герасіон кидається вперед, Ростар метає вогняні кулі. Стрибай на розбійників згори. Прапорець зберігає місце повернення.</span></p>'+
       '<div class="row"><span>Рух</span><span><kbd>←</kbd><kbd>→</kbd> або <kbd>A</kbd><kbd>D</kbd></span></div>'+
       '<div class="row"><span>Стрибок</span><span><kbd>Пробіл</kbd> <kbd>↑</kbd> <kbd>W</kbd></span></div>'+
       '<div class="row"><span>Пауза</span><span><kbd>Esc</kbd> <kbd>P</kbd></span></div>'+
@@ -96,7 +96,7 @@
   }
   function event(type,x,y){
     Graphics.burst(type,x,y);
-    Sound.play(type);
+    Sound.play(type==='win' && run.level===2?'bell':type);
     if(type==='flag')notify('Контрольна точка');
     else if(type==='star')notify('Зірки  '+run.starCount+' / 3');
   }
@@ -112,6 +112,7 @@
     $('#distance').style.transform='scaleX('+Math.min(1,run.hero.x/run.goal)+')';
     $('#hint').hidden=firstMove>0 && run.t>firstMove+2.3;
     $('#notice').hidden=run.t>=toastUntil;
+    $('#story').hidden=!!firstMove || run.t>7;
   }
   function launch(i){
     hide();resetButtons();paused=false;home.hidden=true;game.hidden=false;
@@ -119,6 +120,11 @@
     previous=lag=firstMove=toastUntil=celebration=0;
     statsKey='';
     $('#place').textContent=(i+1)+' · '+levels[i].name;
+    $('#story').innerHTML=[
+      '<strong>Герасіон</strong>Яріку, дзвін ратуші тепер наш! Спробуй наздогнати!',
+      '<strong>Ростар</strong>Герасіон уже забрав дзвін до церкви. А ти через міст не пройдеш!',
+      '<strong>Герасіон і Ростар</strong>Удвох ми тебе зупинимо! До порталу не дістанешся!'
+    ][i];
     Graphics.prepare(run);
     Graphics.paint(run,0);updateHUD();
     $('#screen').focus({preventScroll:true});
@@ -157,6 +163,7 @@
     const result='<p class="caption">'+levels[i].name+' · '+modes[mode].name+'</p>'+
       '<div class="result-stars">'+[1,2,3].map(n=>'<span class="'+(n>run.starCount?'empty':'')+'">'+icon('star')+'</span>').join('')+'</div>'+
       '<div class="totals">'+icon('coin')+' '+run.coinCount+' / '+run.coins+' <b>·</b> '+clock(run.t)+'</div>'+
+      (won?'<p>'+['Герасіон утік із дзвоном до мосту. За ним!','За мостом видно вежу Sant Martí. Там розбійники заховали дзвін.','Ярік повернув дзвін! Над Сант-Селоні знову лунає передзвін.'][i]+'</p>':'')+
       (record?'<p class="pb">Новий рекорд!</p>':'')+'<div class="stack">'+
       (won&&!last?button('next','Наступний рівень',true):'')+button('again','Зіграти ще раз',!won||last)+button('home','Головне меню')+'</div>';
     show('result',title,result,false);

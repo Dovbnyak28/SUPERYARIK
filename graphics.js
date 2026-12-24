@@ -209,6 +209,34 @@ const Graphics = (() => {
     }
     ctx.drawImage(bat,x-6,y-16);
   }
+  const bandits=document.querySelector('#bandits');
+  function drawBandit(e,t){
+    const elapsed=t-e.down, warning=e.state==='warn',dash=e.state==='dash';
+    const f=!e.alive?6:dash?1+Math.floor(t*13)%4:warning?2:e.shot>1?5:0;
+    const sx=(f%4)*314, sy=([0,312,622,940])[e.kind*2+Math.floor(f/4)];
+    const x=e.x,y=e.y;
+    if(!e.alive && elapsed>.35)return;
+    if(e.alive){
+      box(x-10,y-1,21,3,'#15183466');
+      if(warning){
+        box(x-6,y-54,12,14,'#5e152d');box(x-5,y-53,10,12,'#ff3141');
+        box(x-1,y-52,2,6,'white');box(x-1,y-45,2,2,'white');
+        for(let i=0;i<5;i++)box(x+(15+i*8)*e.dir,y-3,5,2,'#ff493c');
+      }
+      if(e.shot>0){
+        const px=e.ball,py=y-11;
+        ctx.save();ctx.shadowColor='#ff4d00';ctx.shadowBlur=10;
+        for(let i=3;i>=0;i--)box(px-5-e.aim*i*4,py-5+i,10,10-2*i,i?'#ff7130aa':'#d82d20');
+        box(px-3,py-3,6,6,'#ffdd36');box(px-2,py-2,3,3,'#fff');ctx.restore();
+      }
+    }
+    ctx.save();ctx.translate(x,y);
+    if(!e.alive){ctx.globalAlpha=1-elapsed/.35;ctx.translate(-e.dir*elapsed*48,-Math.sin(elapsed*9)*13);}
+    ctx.scale(e.dir,1);
+    ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    if(bandits.naturalWidth)ctx.drawImage(bandits,sx,sy,312,309,-22,-37,38,38);
+    ctx.restore();
+  }
   function drawHero(game,t){
     const h=game.hero, moving=Math.abs(h.vx)>6, x=Math.round(h.x*2)/2, y=Math.round(h.y*2)/2;
     if(h.ground && !depth){
@@ -276,6 +304,16 @@ const Graphics = (() => {
     game.flags.forEach(([x,y],i)=>{if(i && visible(x))drawFlag(x,y,i<=game.checkpoint,t);});
     if(visible(game.goal)){
       const y=World.levels[level].ground.at(-1)[1];
+      if(level===2 && game.status!=='won'){
+        const x=game.goal,cy=y-70+Math.round(2*Math.sin(t*3));
+        box(x-2,cy-10,4,4,ink);box(x-5,cy-7,10,3,ink);
+        box(x-7,cy-5,14,10,ink);box(x-10,cy+4,20,5,ink);
+        box(x-3,cy+9,6,3,ink);box(x-2,cy+9,4,2,'#ffb527');
+        box(x-4,cy-6,8,2,'#fff677');box(x-6,cy-4,12,9,'#ffad18');
+        box(x-5,cy-4,8,9,'#ffdd35');box(x-4,cy-3,2,6,'#fff8a9');
+        box(x-9,cy+5,18,3,'#ffcb13');box(x-8,cy+5,14,1,'#fffab3');
+        sparkle(x+10,cy-6,'white',2);
+      }
       if(!depth)drawGoal(game.goal,y,t);
       else for(let j=0;j<15;j++){
         const angle=t*1.7+j*2.39;
@@ -295,7 +333,10 @@ const Graphics = (() => {
         ctx.drawImage(coin,x-w,y-6,w*2,12);
       }
     }
-    for(const e of game.enemies)if(e.alive && visible(e.x) && (!depth || e.fly))drawEnemy(e,t);
+    for(const e of game.enemies){
+      if(e.kind!==undefined){if(visible(e.x)||e.shot>0)drawBandit(e,t);}
+      else if(e.alive && visible(e.x) && (!depth || e.fly))drawEnemy(e,t);
+    }
     drawHero(game,t);
     drawParticles(dt);
     ctx.restore();

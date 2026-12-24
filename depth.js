@@ -212,7 +212,7 @@ const Depth = (() => {
     const black=material(0x281632),jelly=material(0xff315f,true);
     const white=material(0xfff6da);
     for(const e of game.enemies){
-      if(e.fly)continue;
+      if(e.fly || e.kind!==undefined)continue;
       const base=group(scene),root=group(base);
       const s=contact(base);s.position.y=.17;s.scale.set(28,14,1);
       mesh(root,body,jelly,0,1.2,0).scale.set(10,12.5,8);

@@ -55,7 +55,7 @@ const World = (() => {
       enemies:[[0,0,0,.79],[1,1,0,.56],[2,1,1,.34],[3,0,0,.69],[4,2,1,.4],[5,1,0,.49],
                [6,0,0,.65],[7,1,1,.55],[8,2,0,.6],[9,0,0,.5],[10,1,1,.7],[11,0,0,.58],
                [12,2,1,.44],[13,1,0,.66],[14,2,1,.5],[15,0,0,.53]],
-      spikes:[[170,211,2],[395,181,0],[821,196,1],[1210,144,2],[1510,190,0],[1909,147,1],
+      spikes:[[170,211,2],[395,181,0],[821,196,1],[1210,144,2],[1909,147,1],
               [2132,191,1],[2180,191,2],[2664,201,0],[2868,176,1],[3434,214,0],[3532,214,2]],
       goal:3600
     }
@@ -83,6 +83,17 @@ const World = (() => {
         const range = base.w - from - 24;
         return {base,fly,from,range,phase:clamp((base.w*start-from)/range,0,1),alive:true};
       });
+      const gangs=[
+        [[0,0,323],[3,0,214],[8,0,191]],
+        [[0,1,242],[2,1,186],[10,1,199]],
+        [[0,0,219],[3,1,178],[6,0,131],[6,1,234],[11,1,202],[15,0,172]]
+      ][level];
+      this.enemies=this.enemies.filter(e=>!gangs.some(([id])=>id===e.base.id));
+      for(const [id,kind,offset] of gangs){
+        const base=this.platforms[id];
+        this.enemies.push({base,kind,alive:true,x:base.x+offset,y:base.y,home:base.x+offset,
+          dir:-1,state:'watch',timer:0,shot:0,down:0});
+      }
       this.items = data.stars.map(([x,y])=>({x,y,star:true}));
       for (const p of this.platforms) {
         if(p.dx || p.dy) continue;
@@ -114,6 +125,32 @@ const World = (() => {
       const support = this.platforms.find(b=>b.y===y && x>=b.x && x<b.x+b.w);
       this.hero = {x,y,vx:0,vy:0,dir:1,ground:support,grace:.105,buffer:0,inv:0,run:0,land:0};
     }
+    bandit(e,dt){
+      const h=this.hero, pace=modes[this.mode].pace;
+      const dx=h.x-e.x;
+      if(e.shot>0){
+        e.ball+=e.aim*dt*(87+48*pace);
+        e.shot-=dt;
+        if(e.ball<e.base.x || e.ball>e.base.x+e.base.w)e.shot=0;
+      }
+      e.timer-=dt;
+      if(e.state==='watch'){
+        e.dir=dx<0?-1:1;
+        if(Math.abs(dx)<(e.kind?143:121) && Math.abs(h.y-e.y)<80 && h.x>=e.base.x+12){
+          e.state='warn';e.timer=.54-.12*pace;
+        }
+      }else if(e.state==='warn' && e.timer<=0){
+        if(e.kind){
+          e.shot=1.2;e.aim=e.dir;e.ball=e.x+e.dir*11;
+          e.state='rest';e.timer=1.35;
+        }else{e.state='dash';e.timer=.49;}
+      }else if(e.state==='dash'){
+        e.x=clamp(e.x+dt*e.dir*(96+56*pace),e.base.x+17,e.base.x+e.base.w-17);
+        if(e.timer<=0){e.state='rest';e.timer=.84;}
+      }else if(e.state==='rest' && e.timer<=0){
+        e.state='watch';
+      }
+    }
     moveObjects(dt) {
       for (const b of this.platforms) {
         if (!b.dx && !b.dy) continue;
@@ -128,6 +165,7 @@ const World = (() => {
       }
       for (const e of this.enemies) {
         if(!e.alive) continue;
+        if(e.kind!==undefined){this.bandit(e,dt);continue;}
         e.phase = (e.phase + (e.fly ? 47:32)*modes[this.mode].pace*dt/e.range)%2;
         e.x = e.base.x+e.from+e.range*(1-Math.abs(e.phase-1));
         e.y = e.base.y-(e.fly ? 39+Math.sin(this.t*4+e.base.id)*11 : 0);
@@ -190,8 +228,14 @@ const World = (() => {
         }
       }
       for(const e of this.enemies){
-        if(!e.alive || Math.abs(h.x-e.x)>16 || h.y<e.y-17 || h.y-27>=e.y) continue;
-        if(h.vy>0 && oldY<=e.y-9){
+        if(!e.alive)continue;
+        if(e.shot>0 && Math.abs(h.x-e.ball)<11 && h.y>e.y-16 && h.y<e.y+20){
+          e.shot=0;this.damage(false);
+        }
+        const height=e.kind===undefined?17:31;
+        if(Math.abs(h.x-e.x)>16 || h.y<e.y-height || h.y-27>=e.y) continue;
+        if(h.vy>0 && oldY<=e.y-height+8){
+          e.down=this.t;
           h.vy=-232;h.ground=null;e.alive=false;this.onEvent('stomp',e.x,e.y-8);
         } else this.damage(false);
       }

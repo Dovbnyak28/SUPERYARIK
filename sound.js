@@ -29,6 +29,12 @@ const Sound = (() => {
   const sounds={coin:[988,1319],star:[784,988,1175,1568],select:[587,880],
     flag:[587,740,880,1175],win:[523,659,784,1047,784,1047,1319,1568],lost:[392,330,294,220]};
   function play(id){
+    if(id==='bell'){
+      [523,659,784,1047].forEach((f,i)=>{
+        note(f,1.7,i*.32,'sine',.26);
+        note(f*2.01,.92,i*.32,'sine',.11);
+      });
+    }
     if(id==='jump')note(290,.19,0,'square',.095,780);
     if(id==='hurt')note(230,.32,0,'sawtooth',.16,58);
     if(id==='stomp')note(120,.14,0,'triangle',.28,400);
