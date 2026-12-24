@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#107ce0">
+  <title>Супер Ярік — пригоди в Sant Celoni</title>
+  <link rel="icon" href="assets/star.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="lettering.js"></script>
+  <script defer src="world.js"></script>
+  <script defer src="graphics.js"></script>
+  <script defer src="sound.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <section id="home" aria-label="Головне меню">
+      <img class="scene" src="assets/sant-celoni.png" alt="" fetchpriority="high">
+      <div class="breeze" aria-hidden="true"></div>
+      <div class="corner top-left">
+        <button id="records" class="tile"><i data-icon="cup"></i><span data-type>Рекорди</span></button>
+      </div>
+      <div class="corner top-right">
+        <button class="tile square volume" aria-label="Звук"><i data-icon="sound"></i></button>
+        <button class="tile square" id="expand" aria-label="На весь екран"><i data-icon="expand"></i></button>
+      </div>
+      <div class="menu">
+        <h1 id="brand"><span class="sr">Супер Ярік</span><img src="assets/title.svg" alt="">
+          <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i><i class="spark s4"></i><i class="spark s5"></i>
+        </h1>
+        <button id="play" class="tile gold"><i data-icon="play"></i><span data-type>ГРАТИ</span></button>
+        <div class="difficulty" role="group" aria-label="Складність">
+          <button class="prev" aria-label="Попередня складність"><i data-icon="left"></i></button>
+          <button class="choice" aria-label="Вибрати складність">
+            <span class="diff-label">Складність</span>
+            <span class="current" aria-live="polite"></span>
+          </button>
+          <button class="next" aria-label="Наступна складність"><i data-icon="right"></i></button>
+        </div>
+      </div>
+      <div class="corner bottom-left">
+        <button id="levels" class="tile"><i data-icon="map"></i><span data-type>Рівні</span></button>
+        <button id="help" class="tile"><i data-icon="pad"></i><span data-type>Як грати</span></button>
+      </div>
+    </section>
+    <section id="game" aria-label="Ігрове поле" hidden>
+      <div class="stage">
+        <canvas id="screen" width="960" height="540" tabindex="-1" aria-label="Супер Ярік. Рух — стрілки вліво й вправо, стрибок — пробіл, пауза — Escape."></canvas>
+        <div class="hud">
+          <div class="stats">
+            <div id="lives"></div>
+            <div class="loot"><i data-icon="coin"></i><span id="coins">0</span><i data-icon="star"></i><span id="stars">0/3</span></div>
+          </div>
+          <div class="progress">
+            <span id="place"></span>
+            <div class="track"><div id="distance"></div></div>
+          </div>
+          <div class="tools">
+            <button class="tile square volume" aria-label="Звук"><i data-icon="sound"></i></button>
+            <button id="pause" class="tile square" aria-label="Пауза"><i data-icon="pause"></i></button>
+          </div>
+        </div>
+        <div id="hint"><kbd>←</kbd><kbd>→</kbd> Рух <kbd>Пробіл</kbd> Стрибок <kbd>Esc</kbd> Пауза</div>
+        <div id="notice" role="status"></div>
+      </div>
+      <div class="touch">
+        <button class="tile" data-key="Left" aria-label="Ліворуч"><i data-icon="left"></i></button>
+        <button class="tile" data-key="Right" aria-label="Праворуч"><i data-icon="right"></i></button>
+        <button class="tile gold" data-key="Jump" aria-label="Стрибок"><i data-icon="up"></i></button>
+      </div>
+    </section>
+    <dialog aria-labelledby="modal-title">
+      <div class="panel">
+        <button class="tile square" id="close" aria-label="Закрити"><i data-icon="close"></i></button>
+        <h2 id="modal-title"></h2>
+        <div id="content"></div>
+      </div>
+    </dialog>
+  </main>
+  <img id="panoramas" src="assets/places.png" hidden alt="">
+  <img id="moves" src="assets/moves.png" hidden alt="">
+  <noscript>Щоб грати в «Супер Яріка», увімкни JavaScript у браузері.</noscript>
+</body>
+</html>
